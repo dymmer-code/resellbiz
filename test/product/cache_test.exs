@@ -91,6 +91,10 @@ defmodule Resellbiz.Product.CacheTest do
   end
 
   defp restart_cache do
+    # A refresh that is still retrying a failed call would reach the stub of the next test.
+    for pid <- Task.Supervisor.children(Resellbiz.TaskSupervisor),
+        do: Task.Supervisor.terminate_child(Resellbiz.TaskSupervisor, pid)
+
     Supervisor.terminate_child(Resellbiz.Supervisor, Cache)
     Supervisor.restart_child(Resellbiz.Supervisor, Cache)
   end
