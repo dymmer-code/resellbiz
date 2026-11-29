@@ -4,7 +4,6 @@ defmodule Resellbiz.Contact do
   reseller's customers. It provides functions to search, add, and get details
   of a contact.
   """
-  require Logger
   alias Resellbiz.Contact.Action
   alias Resellbiz.Contact.Add
   alias Resellbiz.Contact.Details

@@ -3,7 +3,6 @@ defmodule Resellbiz.Product do
   The product module is responsible for fetching the product details and prices
   from the Resellbiz API.
   """
-  require Logger
   alias Resellbiz.Product.Cache
   alias Resellbiz.Product.Details
   alias Resellbiz.Product.Prices

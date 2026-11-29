@@ -54,16 +54,43 @@ defmodule Resellbiz.Domain do
     |> domain_status()
   end
 
-  def domain_status(domain_query) when is_list(domain_query) do
-    case get("/available.json", query: domain_query) do
-      {:ok, response} ->
-        response.body
-        |> Enum.map(fn {key, value} -> Map.put(value, "domain", key) end)
-        |> Enum.map(&Check.normalize/1)
+  def domain_status(domain_query) when is_list(domain_query),
+    do: fetch_status("/available.json", domain_query)
 
-      {:error, _} = error ->
-        error
+  # Req keeps only one value for each name in `params`, so the TLDs (the name
+  # is repeated, one for each) go in the query string of the URI.
+  defp fetch_status(uri, query) do
+    case get(uri, query: query) do
+      {:ok, %Req.Response{status: 200, body: body}} when is_map(body) -> checks(body)
+      {:ok, %Req.Response{status: status, body: body}} -> {:error, {status, body}}
+      {:error, _} = error -> error
     end
+  end
+
+  # The body of a check is a map of domain => status. Anything else (an error
+  # of the API in a successful response) is returned as an error.
+  defp checks(body) do
+    if Enum.all?(body, fn {_domain, value} -> is_map(value) end) do
+      body
+      |> Enum.map(fn {key, value} -> Map.put(value, "domain", key) end)
+      |> Enum.map(&Check.normalize/1)
+    else
+      {:error, body}
+    end
+  end
+
+  @doc """
+  Retrieve the status of a name in several TLDs with one call (`available.json`
+  takes a `domain-name` and many `tlds`), instead of one call per TLD. The API
+  asks for a reasonable use, so this is the way to offer a name under many
+  extensions. Returns the list of `Resellbiz.Domain.Check` (one for each
+  `name.tld`), or `{:error, reason}`.
+
+      Resellbiz.Domain.domain_status("example", ["com", "net", "org"])
+  """
+  def domain_status(basename, tlds) when is_binary(basename) and is_list(tlds) do
+    tlds_query = URI.encode_query(Enum.map(tlds, &{"tlds", &1}))
+    fetch_status("/available.json?" <> tlds_query, "domain-name": basename)
   end
 
   @doc """
