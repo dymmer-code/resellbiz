@@ -55,6 +55,10 @@ defmodule Resellbiz.Domain.Action do
     field(:selling_currency, :string, source: :sellingcurrencysymbol)
     field(:selling_price, :string, source: :sellingamount)
     field(:customer_id, :string, source: :customerid)
+    # Only the answers of the action search carry them (`Resellbiz.Action.search/2`).
+    field(:added_at, :utc_datetime, source: :actionadded)
+    field(:started_at, :utc_datetime, source: :actionstarted)
+    field(:completed_at, :utc_datetime, source: :actioncompleted)
   end
 
   @doc false
