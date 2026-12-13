@@ -6,6 +6,8 @@ defmodule Resellbiz.Client do
   that varies per caller is the API sub-path (e.g. `/api/domains`).
   """
 
+  @receive_timeout :timer.seconds(120)
+
   @doc """
   Builds a `Req.Request` scoped to `path` (e.g. `"/api/domains"`).
 
@@ -20,7 +22,10 @@ defmodule Resellbiz.Client do
         "auth-userid": Application.get_env(:resellbiz, :reseller_id),
         "api-key": Application.get_env(:resellbiz, :api_key)
       ],
-      finch: [name: Resellbiz.Finch]
+      finch: [name: Resellbiz.Finch],
+      # An operation of the registrar may take a while (Req's own limit is 15 s): a call that is cut short has been
+      # sent, and its result then needs to be looked up.
+      receive_timeout: @receive_timeout
     ]
     |> Keyword.merge(Application.get_env(:resellbiz, :req_options, []))
     |> Req.new()
