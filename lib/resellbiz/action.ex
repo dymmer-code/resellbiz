@@ -6,7 +6,8 @@ defmodule Resellbiz.Action do
   and whether it is still pending.
 
   An action that has just finished is in the current list and moves to the archived
-  one later, so `search/2` asks both.
+  one later, so `search/2` asks both (an action may be in both for a while and is
+  returned once).
   """
   alias Resellbiz.Domain.Action
   alias Resellbiz.EctoHelpers
@@ -36,6 +37,7 @@ defmodule Resellbiz.Action do
          {:ok, archived} <- fetch("/search-archived.json", params) do
       actions =
         (current ++ archived)
+        |> Enum.uniq_by(& &1.eaqid)
         |> since(Keyword.get(opts, :since))
         |> Enum.sort_by(&DateTime.to_unix(&1.added_at), :desc)
 

@@ -98,6 +98,13 @@ defmodule Resellbiz.ActionTest do
     assert {newest.eaqid, oldest.eaqid} == {20, 10}
   end
 
+  test "an action that is in both lists is returned once" do
+    both = listing([action_item(20, "RenewDomain", "Success", 1_797_300_000)])
+    stub(fn conn -> response(conn, 200, both) end)
+
+    assert {:ok, [%DomainAction{eaqid: 20}]} = Action.search(@order_id)
+  end
+
   test "since leaves out what was added before that moment" do
     stub(fn
       %{request_path: @current} = conn ->
