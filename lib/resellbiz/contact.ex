@@ -50,15 +50,15 @@ defmodule Resellbiz.Contact do
   end
 
   defp clean_result(result) do
-    Map.update!(result, "result", fn result ->
-      for entry <- result do
-        Map.new(entry, fn {key, value} ->
-          {key
-           |> String.replace_leading("contact.", "")
-           |> String.replace_leading("entity.", ""), value}
-        end)
-      end
-    end)
+    Map.update!(result, "result", fn entries -> Enum.map(entries, &clean_entry/1) end)
+  end
+
+  defp clean_entry(entry), do: Map.new(entry, fn {key, value} -> {clean_key(key), value} end)
+
+  defp clean_key(key) do
+    key
+    |> String.replace_leading("contact.", "")
+    |> String.replace_leading("entity.", "")
   end
 
   @doc """

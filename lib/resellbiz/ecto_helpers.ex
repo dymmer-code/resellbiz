@@ -32,19 +32,18 @@ defmodule Resellbiz.EctoHelpers do
     for {field, load} <- module.__schema__(:load), reduce: params do
       params ->
         key = to_string(source_name(field, load))
-
-        case {Map.fetch(params, key), enum_values(module, field, load)} do
-          {{:ok, value}, {:ok, known, :one}} ->
-            if value in known, do: params, else: Map.delete(params, key)
-
-          {{:ok, values}, {:ok, known, :many}} when is_list(values) ->
-            Map.put(params, key, Enum.filter(values, &(&1 in known)))
-
-          _ ->
-            params
-        end
+        drop_unknown(params, key, Map.fetch(params, key), enum_values(module, field, load))
     end
   end
+
+  defp drop_unknown(params, key, {:ok, value}, {:ok, known, :one}) do
+    if value in known, do: params, else: Map.delete(params, key)
+  end
+
+  defp drop_unknown(params, key, {:ok, values}, {:ok, known, :many}) when is_list(values),
+    do: Map.put(params, key, Enum.filter(values, &(&1 in known)))
+
+  defp drop_unknown(params, _key, _value, _enum), do: params
 
   defp source_name(_field, {:source, name, _type}), do: name
   defp source_name(field, _load), do: field
